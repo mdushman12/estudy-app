@@ -1,0 +1,25 @@
+[
+  {
+    "id": "cloud-physics-vol1",
+    "title": "Physics Vol. 1 (Sample)",
+    "author": "Estudy Notes",
+    "category": "Science",
+    "description": "Replace pdfUrl with your own GitHub Release PDF link.",
+    "fileType": "PDF",
+    "fileName": "physics-vol1.pdf",
+    "fileSize": 4200000,
+    "totalPages": 120,
+    "coverGradient": "linear-gradient(155deg, #0f3a4d 0%, #0b2230 58%, #07151f 100%)",
+    "coverAccent": "#2dd4bf",
+    "coverGlyph": "Φ",
+    "coverUrl": null,
+    "pdfUrl": "https://github.com/YOUR_USERNAME/estudy-books/releases/download/books-v1/physics-vol1.pdf",
+    "chapters": [
+      { "id": "c1", "title": "Motion & Kinematics", "page": 1 },
+      { "id": "c2", "title": "Laws of Motion", "page": 25 },
+      { "id": "c3", "title": "Work & Energy", "page": 52 }
+    ],
+    "rating": 4.9,
+    "isCloud": true
+  }
+]

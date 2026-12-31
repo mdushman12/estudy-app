@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#133138"/>
+      <stop offset="100%" stop-color="#0b181b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="20" y1="30" x2="108" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#0f9f8e"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
+  <path d="M22 40c0-4 3-7 7-7h19c8 0 13 4 16 10 3-6 8-10 16-10h19c4 0 7 3 7 7v48c0 4-3 7-7 7H80c-7 0-12 3-16 8-4-5-9-8-16-8H29c-4 0-7-3-7-7V40z" fill="url(#gold)" fill-opacity="0.18" stroke="#2dd4bf" stroke-width="3.5"/>
+  <path d="M28 42h20c7 0 13 4 16 10v38c-4-4-10-6-16-6H28V42z" fill="#faf6ee"/>
+  <path d="M100 42H80c-7 0-13 4-16 10v38c4-4 10-6 16-6h20V42z" fill="#f0e8d8"/>
+  <path d="M64 52v38" stroke="#b9a98e" stroke-width="2.5"/>
+  <path d="M36 54h18M36 62h20M36 70h16M74 54h18M74 62h18M74 70h14" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+</svg>
