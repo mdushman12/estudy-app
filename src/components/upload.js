@@ -93,7 +93,7 @@ export function renderUpload(state, actions, editingBook = null) {
               ${parsing ? 'Analyzing pages & chapters…' : 'Drop any PDF or Document here'}
             </div>
             <p style="margin:0 0 14px;font-size:13px;color:var(--text-muted);">
-              PDF, DOCX, TXT, Markdown (.md), or HTML • Stored safely in your browser
+              PDF, DOCX, TXT, Markdown (.md), or HTML • Stored safely on your device
             </p>
             <button type="button" class="btn btn-primary btn-sm" id="browse-any-btn">
               ${icons.plus(16)} Choose File from Device
@@ -305,7 +305,8 @@ export function renderUpload(state, actions, editingBook = null) {
       };
     } catch (err) {
       console.error(err);
-      parseError = 'Could not read this file. Please try a valid PDF, DOCX, TXT, MD, or HTML document.';
+      const detail = err?.message ? ` (${err.message.slice(0, 140)})` : '';
+      parseError = `Could not read this file.${detail} Please try a valid PDF, DOCX, TXT, MD, or HTML document.`;
     } finally {
       parsing = false;
       renderInner();

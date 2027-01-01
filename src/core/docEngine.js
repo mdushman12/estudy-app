@@ -1,8 +1,79 @@
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import './polyfills.js';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import mammoth from 'mammoth';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+
+async function readFileBuffer(file) {
+  if (typeof file.arrayBuffer === 'function') {
+    try {
+      return await file.arrayBuffer();
+    } catch {
+      // Fall back to FileReader for certain Android content:// URIs
+    }
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error || new Error('Failed reading file from device.'));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function isPdfMagicBytes(bytes) {
+  if (!bytes || bytes.length < 5) return false;
+  // Check "%PDF-" anywhere in the first 1024 bytes
+  const limit = Math.min(bytes.length - 4, 1024);
+  for (let i = 0; i <= limit; i++) {
+    if (
+      bytes[i] === 0x25 && // %
+      bytes[i + 1] === 0x50 && // P
+      bytes[i + 2] === 0x44 && // D
+      bytes[i + 3] === 0x46 && // F
+      bytes[i + 4] === 0x2d // -
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+async function openPdfSafely(bytes) {
+  // Pass a fresh copy because pdf.js may transfer/detach the underlying buffer on worker attempts
+  const tryOpen = (data, extraOpts = {}) =>
+    pdfjsLib.getDocument({
+      data: data.slice(),
+      useSystemFonts: true,
+      isEvalSupported: false,
+      ...extraOpts,
+    }).promise;
+
+  try {
+    return await tryOpen(bytes);
+  } catch (err) {
+    if (err?.name === 'PasswordException') {
+      throw new Error('This PDF is password-protected. Unlock it first before importing.');
+    }
+    // Fallback for Android WebViews that fail spawning ES module workers
+    if (!globalThis.pdfjsWorker) {
+      try {
+        const workerMod = await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs');
+        globalThis.pdfjsWorker = workerMod;
+      } catch {
+        // continue to direct retry
+      }
+    }
+    try {
+      return await tryOpen(bytes, { disableWorker: true });
+    } catch (err2) {
+      if (err2?.name === 'PasswordException') {
+        throw new Error('This PDF is password-protected. Unlock it first before importing.');
+      }
+      throw new Error(err2?.message || err?.message || 'Unable to parse PDF file.');
+    }
+  }
+}
 
 // LRU cache for open PDFDocumentProxy instances & rendered page data URLs
 const pdfDocCache = new Map();
@@ -40,7 +111,7 @@ export function clearDocCache(bookId) {
 export function detectFileType(file) {
   const name = (file.name || '').toLowerCase();
   const mime = (file.type || '').toLowerCase();
-  if (name.endsWith('.pdf') || mime === 'application/pdf') return 'PDF';
+  if (name.endsWith('.pdf') || mime === 'application/pdf' || mime.includes('pdf')) return 'PDF';
   if (name.endsWith('.docx') || mime.includes('wordprocessingml')) return 'DOCX';
   if (name.endsWith('.md') || name.endsWith('.markdown')) return 'MD';
   if (name.endsWith('.html') || name.endsWith('.htm') || mime === 'text/html') return 'HTML';
@@ -49,17 +120,26 @@ export function detectFileType(file) {
 }
 
 export async function inspectUploadedFile(file) {
-  const fileType = detectFileType(file);
+  let fileType = detectFileType(file);
   const titleGuess = (file.name || 'Untitled Document')
     .replace(/\.[^.]+$/, '')
     .replace(/[_-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
+  // Sniff magic bytes when extension/MIME is missing on Android content:// pickers
+  let preloadedBuffer = null;
+  if (fileType === 'PDF' || fileType === 'DOC') {
+    preloadedBuffer = await readFileBuffer(file);
+    const headBytes = new Uint8Array(preloadedBuffer);
+    if (fileType === 'DOC' && isPdfMagicBytes(headBytes)) {
+      fileType = 'PDF';
+    }
+  }
+
   if (fileType === 'PDF') {
-    const buffer = await file.arrayBuffer();
-    const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
-    const pdf = await loadingTask.promise;
+    const buffer = preloadedBuffer || (await readFileBuffer(file));
+    const pdf = await openPdfSafely(new Uint8Array(buffer));
     const totalPages = pdf.numPages;
 
     // Generate cover thumbnail from page 1
@@ -147,7 +227,7 @@ export async function inspectUploadedFile(file) {
   // Non-PDF documents: DOCX, MD, TXT, HTML
   let html = '';
   if (fileType === 'DOCX') {
-    const buffer = await file.arrayBuffer();
+    const buffer = await readFileBuffer(file);
     const result = await mammoth.convertToHtml({ arrayBuffer: buffer });
     html = result.value || '<p>(Empty document)</p>';
   } else {
@@ -180,9 +260,8 @@ export async function getPdfDocument(bookId, blob) {
   if (pdfDocCache.has(bookId)) {
     return pdfDocCache.get(bookId);
   }
-  const buffer = await blob.arrayBuffer();
-  const task = pdfjsLib.getDocument({ data: new Uint8Array(buffer) });
-  const pdf = await task.promise;
+  const buffer = await readFileBuffer(blob);
+  const pdf = await openPdfSafely(new Uint8Array(buffer));
   pdfDocCache.set(bookId, pdf);
   return pdf;
 }

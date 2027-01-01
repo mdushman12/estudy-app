@@ -7,7 +7,7 @@ export default defineConfig({
     allowedHosts: true
   },
   build: {
-    target: 'esnext',
+    target: ['es2020', 'chrome90'],
     chunkSizeWarningLimit: 2500
   },
   optimizeDeps: {

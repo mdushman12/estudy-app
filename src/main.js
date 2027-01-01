@@ -1,3 +1,4 @@
+import './core/polyfills.js';
 import './styles/main.css';
 import { db } from './core/db.js';
 import { getSeedBooks } from './core/seedBooks.js';

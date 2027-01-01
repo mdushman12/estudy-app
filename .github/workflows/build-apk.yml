@@ -56,14 +56,14 @@ jobs:
           path: Estudy.apk
           retention-days: 30
 
-      - name: Publish Direct Download Release (app-v1.0)
+      - name: Publish Direct Download Release (app-v1.1)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-v1.0
-          name: Estudy Android App v1.0
+          tag_name: app-v1.1
+          name: Estudy Android App v1.1
           body: |
-            Download **Estudy.apk** directly on your Android phone and install it!
-            - Realistic 3D page-flip PDF & document reader
-            - Offline reading + Night/Sepia/Paper modes
-            - Connected to `mdushman12/estudy-books`
+            Download **Estudy.apk** directly on your Android phone and install (updates v1.0 cleanly!).
+            - Fixed status bar (time & battery) and gesture bar overlap on Android
+            - Fixed PDF & document import on Android WebView (legacy PDF.js + polyfills + worker fallback)
+            - Cleaner mobile category chips and detailed upload errors
           files: Estudy.apk
