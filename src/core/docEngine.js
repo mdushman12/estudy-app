@@ -91,18 +91,28 @@ function cachePageImage(key, value) {
   }
 }
 
+async function destroyPdfDoc(pdf) {
+  try {
+    if (typeof pdf?.destroy === 'function') await pdf.destroy();
+    else if (typeof pdf?.loadingTask?.destroy === 'function') await pdf.loadingTask.destroy();
+    else if (typeof pdf?.cleanup === 'function') await pdf.cleanup();
+  } catch {
+    // ignore cleanup failures
+  }
+}
+
 export function clearDocCache(bookId) {
   if (bookId) {
     const doc = pdfDocCache.get(bookId);
     if (doc) {
-      doc.destroy?.().catch(() => {});
+      destroyPdfDoc(doc);
       pdfDocCache.delete(bookId);
     }
     for (const k of [...pageImgCache.keys()]) {
       if (k.startsWith(`${bookId}:`)) pageImgCache.delete(k);
     }
   } else {
-    for (const d of pdfDocCache.values()) d.destroy?.().catch(() => {});
+    for (const d of pdfDocCache.values()) destroyPdfDoc(d);
     pdfDocCache.clear();
     pageImgCache.clear();
   }
@@ -211,7 +221,7 @@ export async function inspectUploadedFile(file) {
       }
     }
 
-    await pdf.destroy();
+    await destroyPdfDoc(pdf);
     return {
       fileType,
       title: metaTitle || titleGuess,

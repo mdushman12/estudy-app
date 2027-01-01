@@ -56,14 +56,15 @@ jobs:
           path: Estudy.apk
           retention-days: 30
 
-      - name: Publish Direct Download Release (app-v1.1)
+      - name: Publish Direct Download Release (app-v1.2)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-v1.1
-          name: Estudy Android App v1.1
+          tag_name: app-v1.2
+          name: Estudy Android App v1.2
           body: |
-            Download **Estudy.apk** directly on your Android phone and install (updates v1.0 cleanly!).
-            - Fixed status bar (time & battery) and gesture bar overlap on Android
-            - Fixed PDF & document import on Android WebView (legacy PDF.js + polyfills + worker fallback)
-            - Cleaner mobile category chips and detailed upload errors
+            Download **Estudy.apk v1.2** directly on your Android phone and install!
+            - **FIXED PDF Upload Crash** across all 3 upload options (`pdfjs-dist` 6.5 `pdf.destroy` bug resolved)
+            - Fixed Android status bar (time, 5G & battery) and gesture bar overlap
+            - Legacy PDF.js + Android WebView polyfills + `FileReader` & worker fallback
+            - Cleaner mobile UI and detailed upload error messages
           files: Estudy.apk

@@ -407,8 +407,16 @@ export function renderUpload(state, actions, editingBook = null) {
     wrap.querySelector('#pick-pdf-card')?.addEventListener('click', () => pdfInput?.click());
     wrap.querySelector('#pick-doc-card')?.addEventListener('click', () => docInput?.click());
 
-    pdfInput?.addEventListener('change', (e) => handleFile(e.target.files?.[0]));
-    docInput?.addEventListener('change', (e) => handleFile(e.target.files?.[0]));
+    pdfInput?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (f) handleFile(f);
+    });
+    docInput?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (f) handleFile(f);
+    });
 
     ['dragenter', 'dragover'].forEach((evt) => {
       dropzone?.addEventListener(evt, (e) => {
